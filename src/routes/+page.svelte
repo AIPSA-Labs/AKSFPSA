@@ -13,6 +13,7 @@
 	import Stats from '$lib/components/sections/Stats.svelte';
 	import TeacherInitiativesCTA from '$lib/components/sections/TeacherInitiativesCTA.svelte';
 	import Vision2047 from '$lib/components/sections/Vision2047.svelte';
+	import FAQ from '$lib/components/sections/FAQ.svelte';
 </script>
 
 <Hero />
@@ -28,4 +29,5 @@
 <LegalServiceCTA />
 <Leadership />
 <Circulars />
+<FAQ />
 <CTA />

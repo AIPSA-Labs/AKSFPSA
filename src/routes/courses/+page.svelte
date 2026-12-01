@@ -16,10 +16,13 @@
 
 	let selectedCategory = $state("");
 
-	const categories = ["All", "Administrative", "Professional Development", "Finance", "Technology"];
-
 	let courses = $state<Course[]>([]);
 	let loading = $state(true);
+
+	const categories = $derived([
+		'All',
+		...Array.from(new Set(courses.map((c) => c.category).filter(Boolean)))
+	]);
 
 	onMount(async () => {
 		try {

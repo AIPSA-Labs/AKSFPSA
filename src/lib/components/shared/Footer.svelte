@@ -32,6 +32,7 @@
 					<li><a href="/events" class="hover:text-primary">Events</a></li>
 					<li><a href="/blog" class="hover:text-primary">Blog</a></li>
 					<li><a href="/circulars" class="hover:text-primary">Circulars</a></li>
+					<li><a href="/faq" class="hover:text-primary">FAQ</a></li>
 				</ul>
 			</div>
 

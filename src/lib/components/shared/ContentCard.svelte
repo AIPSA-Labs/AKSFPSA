@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { ChevronDown } from '@lucide/svelte';
+
 	let { title = '', excerpt = '', content = '', ctaLabel = '', ctaHref = '', category = '' }: {
 		title?: string;
 		excerpt?: string;
@@ -9,31 +11,67 @@
 	} = $props();
 
 	let expanded = $state(false);
+	const hasExpandableContent = $derived(Boolean(content));
 </script>
 
-<div class="border border-border rounded-lg p-6 bg-surface flex flex-col transition hover:shadow-md">
+<div
+	class="flex flex-col rounded-lg border border-border bg-surface p-6 transition {hasExpandableContent
+		? 'hover:border-primary/40 hover:shadow-md'
+		: 'hover:shadow-md'}"
+>
 	{#if category}
-		<span class="text-xs uppercase tracking-wide text-text-muted">{category}</span>
+		<span class="text-xs tracking-wide text-text-muted uppercase">{category}</span>
 	{/if}
 
-	<button onclick={() => expanded = !expanded} class="text-left w-full">
-		<h2 class="mt-1 text-xl font-semibold text-primary leading-tight">{title}</h2>
+	{#if hasExpandableContent}
+		<button
+			type="button"
+			onclick={() => (expanded = !expanded)}
+			aria-expanded={expanded}
+			class="group w-full cursor-pointer text-left"
+		>
+			<div class="flex items-start justify-between gap-3">
+				<h2 class="mt-1 text-xl leading-tight font-semibold text-primary group-hover:underline">
+					{title}
+				</h2>
+				<ChevronDown
+					size={18}
+					class="mt-1.5 shrink-0 text-primary transition-transform duration-200 {expanded
+						? 'rotate-180'
+						: ''}"
+				/>
+			</div>
 
-		{#if excerpt}
-			<p class="mt-3 text-sm text-text-muted leading-relaxed">{excerpt}</p>
-		{/if}
-	</button>
+			{#if excerpt}
+				<p class="mt-3 text-sm leading-relaxed text-text-muted">{excerpt}</p>
+			{/if}
+
+			<span class="mt-4 inline-flex items-center gap-1 text-xs font-medium tracking-wide text-primary uppercase">
+				{expanded ? 'Hide Details' : 'View Details'}
+			</span>
+		</button>
+	{:else}
+		<div class="w-full text-left">
+			<h2 class="mt-1 text-xl leading-tight font-semibold text-primary">{title}</h2>
+
+			{#if excerpt}
+				<p class="mt-3 text-sm leading-relaxed text-text-muted">{excerpt}</p>
+			{/if}
+		</div>
+	{/if}
 
 	{#if content && expanded}
-		<div class="mt-4 pt-4 border-t border-border prose-content">
+		<div class="prose-content mt-4 border-t border-border pt-4">
 			{@html content}
 		</div>
 	{/if}
 
 	{#if ctaLabel && ctaHref}
 		<div class="mt-6">
-			<a href={ctaHref}
-				class="inline-block border border-primary text-primary px-6 py-2 rounded-md text-sm font-medium tracking-wide hover:bg-background transition">
+			<a
+				href={ctaHref}
+				class="inline-block rounded-md border border-primary px-6 py-2 text-sm font-medium tracking-wide text-primary transition hover:bg-background"
+			>
 				{ctaLabel}
 			</a>
 		</div>
@@ -81,5 +119,11 @@
 	:global(.prose-content a) {
 		color: var(--color-primary);
 		text-decoration: underline;
+	}
+	:global(.prose-content img) {
+		width: 100%;
+		height: auto;
+		border-radius: 0.5rem;
+		margin-bottom: 1rem;
 	}
 </style>

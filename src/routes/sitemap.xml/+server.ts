@@ -21,7 +21,8 @@ const staticRoutes: RouteEntry[] = [
 	{ loc: '/membership', changefreq: 'monthly', priority: '0.9' },
 	{ loc: '/membership/apply', changefreq: 'monthly', priority: '0.8' },
 	{ loc: '/contact', changefreq: 'monthly', priority: '0.8' },
-	{ loc: '/blog', changefreq: 'daily', priority: '0.8' }
+	{ loc: '/blog', changefreq: 'daily', priority: '0.8' },
+	{ loc: '/faq', changefreq: 'monthly', priority: '0.7' }
 ];
 
 const today = new Date().toISOString().split('T')[0];

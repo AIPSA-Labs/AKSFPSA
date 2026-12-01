@@ -140,7 +140,13 @@ export const STRINGS = {
 	FAQS_EMPTY: 'No frequently asked questions are available right now.',
 	CONTACT_SUBMIT_ERROR: 'We could not send your message right now. Please try again in a moment.',
 	MEMBERSHIP_SUBMIT_ERROR: 'We could not submit your application right now. Please try again in a moment.',
-	MEMBERSHIP_SUBMIT_SUCCESS: 'Your membership application has been submitted. Our team will review it and get in touch with you.'
+	MEMBERSHIP_SUBMIT_SUCCESS: 'Your membership application has been submitted. Our team will review it and get in touch with you.',
+
+	// - FAQ Section
+	FAQ_TAG: 'Support & Answers',
+	FAQ_TITLE: 'Frequently Asked Questions',
+	FAQ_SUBTITLE: 'Find clear answers to common questions about AKSFPSA membership, teacher training programs, and association services.',
+	FAQ_VIEW_ALL: 'View All FAQs'
 };
 
 //- Layout and display constants
@@ -275,5 +281,11 @@ export const ROUTE_SEO: Record<string, { title: string; description: string; key
 			description:
 				'Read the latest articles, educational news, policy analysis, and updates regarding private school governance and teacher welfare in Kerala.',
 			keywords: 'AKSFPSA blog, Kerala education news, private school policy updates'
+		},
+		'/faq': {
+			title: 'Frequently Asked Questions | AKSFPSA',
+			description:
+				'Answers to frequently asked questions about AKSFPSA membership, teacher training courses, legal support, and school initiatives.',
+			keywords: 'AKSFPSA FAQ, private school membership questions, Kerala school association help'
 		}
 	};
