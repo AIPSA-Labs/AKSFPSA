@@ -32,7 +32,7 @@
 			coaching and training to digital schooling and scholarship programs.
 		</p>
 
-		<div class="mt-12 grid items-start gap-8 md:grid-cols-2 lg:grid-cols-3">
+		<div class="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
 			{#each services as service}
 				<ContentCard
 					title={`${iconMap[service.icon] || '📋'} ${service.title}`}

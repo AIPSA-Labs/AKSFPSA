@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ChevronDown } from '@lucide/svelte';
+	import { ArrowUpRight, X } from '@lucide/svelte';
 
 	let { title = '', excerpt = '', content = '', ctaLabel = '', ctaHref = '', category = '' }: {
 		title?: string;
@@ -10,61 +10,61 @@
 		category?: string;
 	} = $props();
 
-	let expanded = $state(false);
+	let modalOpen = $state(false);
 	const hasExpandableContent = $derived(Boolean(content));
+
+	function closeModal() {
+		modalOpen = false;
+	}
+
+	function handleKeydown(e: KeyboardEvent) {
+		if (e.key === 'Escape' && modalOpen) {
+			closeModal();
+		}
+	}
 </script>
 
+<svelte:window onkeydown={handleKeydown} />
+
 <div
-	class="flex flex-col rounded-lg border border-border bg-surface p-6 transition {hasExpandableContent
+	class="flex h-full flex-col justify-between rounded-lg border border-border bg-surface p-6 transition {hasExpandableContent
 		? 'hover:border-primary/40 hover:shadow-md'
 		: 'hover:shadow-md'}"
 >
-	{#if category}
-		<span class="text-xs tracking-wide text-text-muted uppercase">{category}</span>
-	{/if}
+	<div>
+		{#if category}
+			<span class="text-xs tracking-wide text-text-muted uppercase">{category}</span>
+		{/if}
 
-	{#if hasExpandableContent}
-		<button
-			type="button"
-			onclick={() => (expanded = !expanded)}
-			aria-expanded={expanded}
-			class="group w-full cursor-pointer text-left"
-		>
-			<div class="flex items-start justify-between gap-3">
+		{#if hasExpandableContent}
+			<button
+				type="button"
+				onclick={() => (modalOpen = true)}
+				class="group w-full cursor-pointer text-left"
+			>
 				<h2 class="mt-1 text-xl leading-tight font-semibold text-primary group-hover:underline">
 					{title}
 				</h2>
-				<ChevronDown
-					size={18}
-					class="mt-1.5 shrink-0 text-primary transition-transform duration-200 {expanded
-						? 'rotate-180'
-						: ''}"
-				/>
+
+				{#if excerpt}
+					<p class="mt-3 text-sm leading-relaxed text-text-muted">{excerpt}</p>
+				{/if}
+
+				<span class="mt-5 inline-flex items-center gap-1.5 text-xs font-medium tracking-wide text-primary uppercase">
+					View Details
+					<ArrowUpRight size={14} />
+				</span>
+			</button>
+		{:else}
+			<div class="w-full text-left">
+				<h2 class="mt-1 text-xl leading-tight font-semibold text-primary">{title}</h2>
+
+				{#if excerpt}
+					<p class="mt-3 text-sm leading-relaxed text-text-muted">{excerpt}</p>
+				{/if}
 			</div>
-
-			{#if excerpt}
-				<p class="mt-3 text-sm leading-relaxed text-text-muted">{excerpt}</p>
-			{/if}
-
-			<span class="mt-4 inline-flex items-center gap-1 text-xs font-medium tracking-wide text-primary uppercase">
-				{expanded ? 'Hide Details' : 'View Details'}
-			</span>
-		</button>
-	{:else}
-		<div class="w-full text-left">
-			<h2 class="mt-1 text-xl leading-tight font-semibold text-primary">{title}</h2>
-
-			{#if excerpt}
-				<p class="mt-3 text-sm leading-relaxed text-text-muted">{excerpt}</p>
-			{/if}
-		</div>
-	{/if}
-
-	{#if content && expanded}
-		<div class="prose-content mt-4 border-t border-border pt-4">
-			{@html content}
-		</div>
-	{/if}
+		{/if}
+	</div>
 
 	{#if ctaLabel && ctaHref}
 		<div class="mt-6">
@@ -77,6 +77,63 @@
 		</div>
 	{/if}
 </div>
+
+{#if modalOpen && content}
+	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
+	<div
+		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+		onclick={closeModal}
+	>
+		<div
+			role="dialog"
+			aria-modal="true"
+			aria-label={title}
+			tabindex="-1"
+			class="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-2xl"
+			onclick={(e) => e.stopPropagation()}
+		>
+			<div class="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
+				<div>
+					{#if category}
+						<span class="text-xs tracking-wide text-text-muted uppercase">{category}</span>
+					{/if}
+					<h2 class="text-xl font-semibold text-primary">{title}</h2>
+				</div>
+				<button
+					type="button"
+					onclick={closeModal}
+					aria-label="Close"
+					class="shrink-0 cursor-pointer rounded-lg p-1.5 text-text-muted transition hover:bg-background hover:text-primary"
+				>
+					<X size={20} />
+				</button>
+			</div>
+
+			<div class="prose-content overflow-y-auto px-6 py-5">
+				{#if excerpt}
+					<p class="font-medium text-text">{excerpt}</p>
+				{/if}
+				{@html content}
+			</div>
+
+			<div class="flex justify-end gap-3 border-t border-border bg-background px-6 py-3">
+				<a
+					href="/contact"
+					class="rounded-md bg-primary px-5 py-2 text-sm font-medium text-white transition hover:bg-primary-hover"
+				>
+					Enquire Now
+				</a>
+				<button
+					type="button"
+					onclick={closeModal}
+					class="cursor-pointer rounded-md border border-border px-4 py-2 text-sm font-medium text-text-muted transition hover:bg-surface"
+				>
+					Close
+				</button>
+			</div>
+		</div>
+	</div>
+{/if}
 
 <style>
 	:global(.prose-content h2) {
@@ -121,9 +178,13 @@
 		text-decoration: underline;
 	}
 	:global(.prose-content img) {
-		width: 100%;
+		max-width: 100%;
+		max-height: 28rem;
+		width: auto;
 		height: auto;
+		margin: 0 auto 1rem auto;
+		display: block;
 		border-radius: 0.5rem;
-		margin-bottom: 1rem;
+		object-fit: contain;
 	}
 </style>
