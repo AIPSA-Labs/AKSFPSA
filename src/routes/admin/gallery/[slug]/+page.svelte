@@ -8,7 +8,7 @@
 	import { compressImage } from '$lib/utils/compress';
 	import { snackbar, recentActions } from '$lib/stores/snackbar';
 
-	let categories = $state(['Conference', 'Meeting', 'Workshop']);
+	let categories = $state<string[]>([]);
 	let album = $state<GalleryAlbum | null>(null);
 
 	let showEditModal = $state(false);
@@ -25,8 +25,12 @@
 
 	onMount(async () => {
 		try {
-			const items = await list<GalleryAlbum>('gallery');
+			const [items, cats] = await Promise.all([
+				list<GalleryAlbum>('gallery'),
+				list<{ id: number; name: string }>('gallery-categories')
+			]);
 			album = items.find((a) => a.slug === $page.params.slug) ?? null;
+			categories = cats.map((c) => c.name).sort((a, b) => a.localeCompare(b));
 		} catch (e) {
 			console.error('Failed to load albums:', e);
 		}

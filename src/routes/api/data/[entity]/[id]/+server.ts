@@ -79,16 +79,34 @@ export async function PUT({ params, request }) {
 		return json({ error: 'No fields to update' }, { status: 400 });
 	}
 
-	const cols = validKeys.map((k) => `"${k.replace(/"/g, '""')}"`).join(', ');
-	const vals = validKeys.map((k) => body[k]);
-	const placeholders = vals.map((_, i) => `$${i + 1}`).join(', ');
+	let previousCategoryName: string | null = null;
+	if (params.entity === 'gallery-categories' && typeof body.name === 'string') {
+		const [existing] = await sql`select name from gallery_categories where id = ${Number(params.id)}`;
+		if (existing && typeof existing.name === 'string') {
+			previousCategoryName = existing.name;
+		}
+	}
 
-	const query = `UPDATE ${meta.table} SET (${cols}) = (${placeholders}) WHERE ${meta.id === 'slug' ? 'slug' : 'id'} = $${vals.length + 1} RETURNING *`;
+	const setClauses = validKeys
+		.map((k, i) => `"${k.replace(/"/g, '""')}" = $${i + 1}`)
+		.join(', ');
+	const vals = validKeys.map((k) => body[k]);
+
+	const query = `update ${meta.table} set ${setClauses} where ${meta.id === 'slug' ? 'slug' : 'id'} = $${vals.length + 1} returning *`;
 	const idVal = meta.id === 'slug' ? params.id : Number(params.id);
-	const [updated] = await sql.unsafe(query, [...vals, idVal]);
+	const [updated] = await sql.unsafe<Record<string, unknown>>(query, [...vals, idVal]);
 
 	if (!updated) {
 		return json({ error: 'Not found' }, { status: 404 });
+	}
+
+	if (
+		params.entity === 'gallery-categories' &&
+		previousCategoryName &&
+		typeof updated.name === 'string' &&
+		previousCategoryName !== updated.name
+	) {
+		await sql`update gallery_albums set category = ${updated.name} where category = ${previousCategoryName}`;
 	}
 
 	if (params.entity === 'gallery') {
