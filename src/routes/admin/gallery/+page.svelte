@@ -126,12 +126,12 @@
 <div class="mt-4 flex flex-wrap items-center gap-3">
 	<input type="text" placeholder="Search albums..." bind:value={search}
 		class="w-full max-w-md rounded-lg border border-border bg-surface px-4 py-2.5 text-sm outline-none transition focus:border-primary" />
-	<div class="flex flex-wrap gap-1">
+	<div class="flex flex-wrap items-center gap-1.5">
 		<button onclick={() => catFilter = 'All'} class="rounded-lg px-3 py-1.5 text-xs font-medium transition {catFilter === 'All' ? 'bg-primary text-white' : 'border border-border text-text-muted hover:bg-surface'}">All</button>
 		{#each categories as cat}
-			<div class="relative">
-				<button onclick={() => { catFilter = cat.name; closeDropdown(); }} class="rounded-l-lg border border-border px-3 py-1.5 text-xs font-medium transition {catFilter === cat.name ? 'bg-primary text-white' : 'text-text-muted hover:bg-surface'}">{cat.name}</button>
-				<button onclick={(e) => { e.stopPropagation(); openDropdown = openDropdown === cat.id ? null : cat.id; }} class="-ml-px rounded-r-lg border border-border px-1.5 py-1.5 text-xs text-text-muted transition hover:bg-surface {catFilter === cat.name ? 'border-primary bg-primary text-white hover:bg-primary-hover' : ''}">
+			<div class="relative inline-flex items-stretch">
+				<button onclick={() => { catFilter = cat.name; closeDropdown(); }} class="inline-flex items-center rounded-l-lg border px-3 py-1.5 text-xs font-medium transition {catFilter === cat.name ? 'border-primary bg-primary text-white' : 'border-border text-text-muted hover:bg-surface'}">{cat.name}</button>
+				<button onclick={(e) => { e.stopPropagation(); openDropdown = openDropdown === cat.id ? null : cat.id; }} class="-ml-px inline-flex items-center rounded-r-lg border px-1.5 py-1.5 text-xs transition {catFilter === cat.name ? 'border-primary bg-primary text-white hover:bg-primary-hover' : 'border-border text-text-muted hover:bg-surface'}">
 					<MoreVertical size={14} />
 				</button>
 				{#if openDropdown === cat.id}
